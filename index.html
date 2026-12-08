@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Google Ads Team Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6fb; --panel: #ffffff; --fg: #0f172a; --muted: #5b6477; --line: #e2e6ef; --soft: #f1f4f9;
+    --good: #15803d; --good-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7; --bad: #b91c1c; --bad-bg: #fee2e2;
+    --note: #1d4ed8; --note-bg: #dbeafe; --navy: #0b1f4d; --accent: #f97316;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1220; --panel: #121a2b; --fg: #e8ecf5; --muted: #9aa4b8; --line: #26304a; --soft: #182238;
+      --good: #4ade80; --good-bg: #12301f; --warn: #fbbf24; --warn-bg: #33270b; --bad: #f87171; --bad-bg: #3a1414;
+      --note: #93c5fd; --note-bg: #142544; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  body { font-size: 15px; line-height: 1.5; }
+  .page { max-width: 1320px; margin: 0 auto; padding: 24px 16px 56px; display: flex; flex-direction: column; gap: 26px; }
+  .num { font-variant-numeric: tabular-nums; }
+  h2 { font-size: 20px; font-weight: 800; letter-spacing: -.01em; margin: 0 0 12px; }
+  .sub { color: var(--muted); font-size: 14px; margin: -8px 0 14px; }
+
+  /* Hero */
+  .hero { border-radius: 22px; padding: 30px 30px 26px; color: #fff; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; justify-content: space-between;
+    background: radial-gradient(circle at 90% 0%, rgba(52,168,83,.45), transparent 42%), radial-gradient(circle at 0% 100%, rgba(66,133,244,.55), transparent 48%), linear-gradient(135deg, #0b1f4d 0%, #13306f 60%, #1a4fb8 100%);
+    box-shadow: 0 18px 40px -20px rgba(11,31,77,.6); }
+  .hero-text { flex: 1 1 440px; min-width: 0; }
+  .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 12.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #bfdbfe; margin: 0 0 10px; }
+  .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34,197,94,.25); }
+  .hero h1 { font-size: clamp(28px, 4vw, 42px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; margin: 0; }
+  .lede { margin: 12px 0 0; font-size: 17px; color: rgba(255,255,255,.85); max-width: 70ch; }
+  .lede b { color: #fff; }
+  .actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .refresh { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: 15px; font-weight: 700; padding: 10px 20px; border-radius: 999px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  .refresh svg { width: 17px; height: 17px; }
+  .refresh.busy svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .refresh.busy svg { animation: none; } }
+  .refresh:focus-visible, .tab:focus-visible, .toggle:focus-visible, .acct-btn:focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
+  .stamp { font-size: 13.5px; color: rgba(255,255,255,.78); }
+  .owner { font-size: 13px; font-weight: 700; color: #fde68a; }
+
+  /* KPI tiles */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .tile .label { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tile .value { font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; }
+  .tile .meta { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+  .tile.good { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+  .tile.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+  .tile.good .value { color: var(--good); } .tile.bad .value { color: var(--bad); }
+
+  .delta { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+  .delta.up-good, .delta.down-good { color: var(--good); background: var(--good-bg); }
+  .delta.up-bad, .delta.down-bad { color: var(--bad); background: var(--bad-bg); }
+  .delta.flat { color: var(--muted); background: var(--soft); }
+
+  /* Specialist cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-top: 5px solid var(--c); border-radius: 16px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card-name { font-size: 18px; font-weight: 800; }
+  .card-count { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .card-grid .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+  .card-grid .v { font-size: 18px; font-weight: 800; }
+  .v.good { color: var(--good); } .v.bad { color: var(--bad); }
+  .card-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .pill.red { color: var(--bad); background: var(--bad-bg); }
+  .pill.yellow { color: var(--warn); background: var(--warn-bg); }
+  .pill.green { color: var(--good); background: var(--good-bg); }
+  .pill.note { color: var(--note); background: var(--note-bg); }
+  .pill.na { color: var(--muted); background: var(--soft); }
+
+  /* Tabs + boards */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+  .tab[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .tab .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+  .board { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin-bottom: 16px; }
+  .board-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--c); color: #fff; }
+  .board-title { font-size: 19px; font-weight: 800; }
+  .board-sum { font-size: 14px; opacity: .92; }
+  .toggle { font: inherit; font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.5); }
+  .toggle svg { width: 16px; height: 16px; transition: transform .2s ease; }
+  .toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .tablewrap { overflow-x: auto; }
+  .board:not(.open) .tablewrap { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 1040px; }
+  th, td { padding: 8px 9px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; background: var(--soft); }
+  th.grp { text-align: center; border-left: 1px solid var(--line); }
+  td.sep, th.sep { border-left: 1px solid var(--line); }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  tr.acct:hover td { background: var(--soft); }
+  .acct-btn { font: inherit; font-weight: 700; color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; display: inline-flex; align-items: center; gap: 6px; }
+  .acct-btn svg { width: 14px; height: 14px; color: var(--muted); transition: transform .2s ease; }
+  .acct-btn[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .status-tag { font-size: 11px; font-weight: 700; color: var(--note); background: var(--note-bg); border-radius: 6px; padding: 1px 6px; margin-left: 6px; }
+  .hdot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+  .hdot.red { background: #dc2626; } .hdot.yellow { background: #f59e0b; } .hdot.green { background: #16a34a; } .hdot.na { background: #94a3b8; }
+  td.good { color: var(--good); font-weight: 700; } td.bad { color: var(--bad); font-weight: 700; }
+  .muted { color: var(--muted); }
+  .pace { display: inline-flex; align-items: center; gap: 8px; }
+  .bar { width: 52px; height: 7px; border-radius: 99px; background: var(--soft); overflow: hidden; position: relative; border: 1px solid var(--line); }
+  .bar i { display: block; height: 100%; background: #3b82f6; }
+  .bar i.over { background: #f59e0b; } .bar i.under { background: #94a3b8; }
+  tr.detail td { text-align: left; background: var(--soft); white-space: normal; padding: 12px 16px 16px; }
+  .detail-grid { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.2fr); gap: 18px; }
+  @media (max-width: 760px) { .detail-grid { grid-template-columns: 1fr; } }
+  .flaglist { display: flex; flex-direction: column; gap: 6px; }
+  .flaglist .pill { white-space: normal; border-radius: 10px; padding: 5px 10px; }
+  .spark-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+  .spark svg { width: 100%; height: 90px; display: block; }
+  .totals td { font-weight: 800; background: var(--soft); }
+
+  /* Onboarding */
+  .ob { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+  .ob-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ob-row:last-child { border-bottom: 0; }
+  .ob-client { font-weight: 700; }
+  .ob-meta { color: var(--muted); font-size: 13.5px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  details.how { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; }
+  details.how summary { font-weight: 800; cursor: pointer; }
+  details.how ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); }
+  details.how li { margin: 4px 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .error { padding: 20px; border-radius: 16px; background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+  @media print { .board .tablewrap { display: block !important; } .toggle, .refresh, .tabs { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Weekly L10 · Google Ads</p>
+      <h1>Google Ads Team Dashboard</h1>
+      <p class="lede" id="lede">Loading the latest numbers…</p>
+    </div>
+    <div class="actions">
+      <button class="refresh" id="refreshBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        Refresh
+      </button>
+      <span class="stamp num" id="stamp"></span>
+      <a class="owner" id="ownerLink" hidden target="_blank" rel="noopener">Pull new numbers from Google Ads ↗</a>
+    </div>
+  </header>
+
+  <div id="app"></div>
+</div>
+
+<script>
+(() => {
+  const REPO = 'cylechristenson-spec/google-ads-weekly-report';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (v) => v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
+  const leads = (v) => v == null ? '—' : (Math.abs(v - Math.round(v)) < 0.05 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1));
+  const pct = (v) => v == null ? '—' : Math.round(v * 100) + '%';
+  const fmtDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+  const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const chevR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  let DATA = null, TARGET = 250, tab = 'all';
+  const openBoards = new Set(), openAccts = new Set();
+
+  try { if (location.hash === '#owner') localStorage.setItem('gads-dash-owner', '1'); } catch (e) {}
+  let owner = location.hash === '#owner';
+  try { owner = owner || localStorage.getItem('gads-dash-owner') === '1'; tab = localStorage.getItem('gads-dash-tab') || 'all'; } catch (e) {}
+  if (owner) { const o = $('ownerLink'); o.hidden = false; o.href = 'https://github.com/' + REPO + '/actions/workflows/refresh.yml'; }
+
+  const cplClass = (c) => c == null ? '' : (c <= TARGET ? 'good' : 'bad');
+
+  // delta: current vs prior. kind: 'cpl' (down is good), 'leads' (up is good), 'spend' (neutral)
+  function delta(cur, prev, kind) {
+    if (cur == null || prev == null || prev === 0) return '';
+    const ch = (cur - prev) / prev;
+    if (Math.abs(ch) < 0.03) return '<span class="delta flat" title="vs the 7 days before">→ 0%</span>';
+    const up = ch > 0, arrow = up ? '▲' : '▼';
+    let cls = 'flat';
+    if (kind === 'cpl') cls = up ? 'up-bad' : 'down-good';
+    if (kind === 'leads') cls = up ? 'up-good' : 'down-bad';
+    return `<span class="delta ${cls}" title="vs the 7 days before">${arrow} ${Math.abs(Math.round(ch * 100))}%</span>`;
+  }
+
+  function lede(d) {
+    const t = d.team, w = d.windows;
+    return `<b>${t.clients}</b> active clients across <b>${d.specialists.filter(s => s.key !== 'unassigned').length}</b> specialists. Last 7 days (${fmtDate(w.w7[0])}–${fmtDate(w.w7[1])}): <b>${money(t.w7.spend)}</b> spent, <b>${leads(t.w7.leads)}</b> leads, <b>${money(t.w7.cpl)}</b> per lead against a <b>${money(TARGET)}</b> target.`;
+  }
+
+  function tile(label, value, meta, cls) {
+    return `<div class="tile ${cls || ''}"><div class="label">${label}</div><div class="value num">${value}</div><div class="meta">${meta}</div></div>`;
+  }
+
+  function kpis(d) {
+    const t = d.team, w = d.windows;
+    const flaggedTxt = `${t.red} red · ${t.flagged - t.red} yellow`;
+    return `<section><h2>Team at a glance</h2><div class="kpis">
+      ${tile('Cost per lead · 7 days', money(t.w7.cpl), `${delta(t.w7.cpl, t.p7.cpl, 'cpl')} vs ${money(t.p7.cpl)} the week before`, cplClass(t.w7.cpl))}
+      ${tile('Leads · 7 days', leads(t.w7.leads), `${delta(t.w7.leads, t.p7.leads, 'leads')} ${money(t.w7.spend)} spent`)}
+      ${tile('Cost per lead · 30 days', money(t.w30.cpl), `${leads(t.w30.leads)} leads on ${money(t.w30.spend)}`, cplClass(t.w30.cpl))}
+      ${tile('Month to date', money(t.mtd.spend), `${fmtDate(w.mtd[0])}–${fmtDate(w.mtd[1])} · ${money(t.budget)} combined monthly budget`)}
+      ${tile('Accounts needing attention', `${t.flagged} of ${t.clients}`, flaggedTxt, t.red ? 'bad' : '')}
+    </div></section>`;
+  }
+
+  function cards(d, k, title) {
+    const sub = k === 'w7' ? `${fmtDate(d.windows.w7[0])}–${fmtDate(d.windows.w7[1])}, arrows compare with the 7 days before` : `${fmtDate(d.windows.w30[0])}–${fmtDate(d.windows.w30[1])}`;
+    return `<section><h2>${title}</h2><p class="sub">${sub}</p><div class="cards">${d.specialists.map((s) => {
+      const t = s.totals, p = t[k];
+      return `<div class="card" style="--c:${s.color}">
+        <div class="card-head"><span class="card-name">${esc(s.label)}</span><span class="card-count">${t.clients} account${t.clients === 1 ? '' : 's'}</span></div>
+        <div class="card-grid">
+          <div><div class="k">Spend</div><div class="v num">${money(p.spend)}</div></div>
+          <div><div class="k">Leads</div><div class="v num">${leads(p.leads)}</div>${k === 'w7' ? delta(p.leads, t.p7.leads, 'leads') : ''}</div>
+          <div><div class="k">Cost / lead</div><div class="v num ${cplClass(p.cpl)}">${money(p.cpl)}</div>${k === 'w7' ? delta(p.cpl, t.p7.cpl, 'cpl') : ''}</div>
+        </div>
+        <div class="card-foot">${t.red ? `<span class="pill red">${t.red} red</span>` : ''}${t.flagged - t.red ? `<span class="pill yellow">${t.flagged - t.red} yellow</span>` : ''}${!t.flagged ? '<span class="pill green">All healthy</span>' : ''}</div>
+      </div>`;
+    }).join('')}</div></section>`;
+  }
+
+  function spark(trend) {
+    if (!trend || !trend.length) return '<p class="muted">No daily data.</p>';
+    const W = 600, H = 90, pad = 4, n = trend.length;
+    const maxS = Math.max(1, ...trend.map((t) => t.spend)), maxL = Math.max(1, ...trend.map((t) => t.leads));
+    const bw = (W - pad * 2) / n;
+    const bars = trend.map((t, i) => `<rect x="${(pad + i * bw + 1).toFixed(1)}" y="${(H - pad - (t.spend / maxS) * (H - pad * 2)).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${((t.spend / maxS) * (H - pad * 2)).toFixed(1)}" rx="1.5" fill="#93c5fd"><title>${fmtDate(t.date)}: ${money(t.spend)}, ${leads(t.leads)} leads</title></rect>`).join('');
+    const pts = trend.map((t, i) => `${(pad + i * bw + bw / 2).toFixed(1)},${(H - pad - (t.leads / maxL) * (H - pad * 2)).toFixed(1)}`).join(' ');
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Daily spend and leads, last ${n} days">${bars}<polyline points="${pts}" fill="none" stroke="#16a34a" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+
+  function paceCell(r) {
+    if (!r.pace) return '<span class="muted">No budget set</span>';
+    const p = r.pace, ratio = p.ratio, w = Math.min(100, Math.round(p.mtd / p.budget * 100));
+    const cls = ratio > 1.2 ? 'over' : ratio < 0.8 ? 'under' : '';
+    return `<span class="pace" title="Month to date ${money(p.mtd)} of ${money(p.budget)}. At the last 7 days' pace, about ${money(p.projected)} by month end.">
+      <span class="num">${money(p.mtd)} / ${money(p.budget)}</span><span class="bar"><i class="${cls}" style="width:${w}%"></i></span><span class="num muted">${pct(ratio)}</span></span>`;
+  }
+
+  function row(r, sKey, i) {
+    const id = sKey + ':' + i;
+    if (r.status !== 'ok') {
+      return `<tr class="acct"><td><span class="hdot na" title="No data"></span></td><td>${esc(r.account)}</td><td colspan="10" class="muted" style="text-align:left">${esc((r.flags[0] || {}).text || 'No data')}</td></tr>`;
+    }
+    const open = openAccts.has(id);
+    const tag = r.ga_status !== 'Active' ? `<span class="status-tag">${esc(r.ga_status)}</span>` : '';
+    const notes = r.flags.filter((f) => f.level === 'note').length;
+    let html = `<tr class="acct">
+      <td><span class="hdot ${r.health}" title="${r.health === 'green' ? 'Healthy' : r.health === 'yellow' ? 'Watch' : 'Needs attention'}"></span></td>
+      <td><button class="acct-btn" type="button" aria-expanded="${open}" data-acct="${id}">${chevR}${esc(r.account)}</button>${tag}${notes ? ` <span class="pill note" title="Notes">${notes} note${notes > 1 ? 's' : ''}</span>` : ''}</td>
+      <td class="sep num">${money(r.w7.spend)}</td>
+      <td class="num">${leads(r.w7.leads)} ${delta(r.w7.leads, r.p7.leads, 'leads')}</td>
+      <td class="num ${cplClass(r.w7.cpl)}">${money(r.w7.cpl)}</td>
+      <td class="sep num">${money(r.w30.spend)}</td>
+      <td class="num">${leads(r.w30.leads)}</td>
+      <td class="num ${cplClass(r.w30.cpl)}">${money(r.w30.cpl)}</td>
+      <td class="sep num ${cplClass(r.life.cpl)}">${money(r.life.cpl)}</td>
+      <td class="sep">${paceCell(r)}</td>
+      <td class="num">${r.budget_lost_is == null ? '—' : pct(r.budget_lost_is)}</td>
+    </tr>`;
+    if (open) {
+      const flags = r.flags.length ? r.flags.map((f) => `<span class="pill ${f.level}">${esc(f.text)}</span>`).join('') : '<span class="pill green">No issues found</span>';
+      html += `<tr class="detail"><td></td><td colspan="10"><div class="detail-grid">
+        <div><div class="spark-title">What to look at</div><div class="flaglist">${flags}</div>
+          <p class="muted" style="margin:10px 0 0;font-size:13px">30 days: ${r.w30.clicks.toLocaleString('en-US')} clicks · CTR ${r.w30.ctr == null ? '—' : (r.w30.ctr * 100).toFixed(1) + '%'} · CPC ${r.w30.cpc == null ? '—' : '$' + r.w30.cpc.toFixed(2)} · Lifetime ${money(r.life.spend)} spent, ${leads(r.life.leads)} leads</p></div>
+        <div class="spark"><div class="spark-title">Daily spend (bars) and leads (line), last ${r.trend.length} days</div>${spark(r.trend)}</div>
+      </div></td></tr>`;
+    }
+    return html;
+  }
+
+  function board(s) {
+    const t = s.totals, open = openBoards.has(s.key) || tab === s.key;
+    const rows = s.rows.map((r, i) => row(r, s.key, i)).join('');
+    return `<div class="board ${open ? 'open' : ''}" style="--c:${s.color}">
+      <div class="board-head">
+        <div><div class="board-title">${esc(s.label)} · ${t.clients} account${t.clients === 1 ? '' : 's'}</div>
+          <div class="board-sum num">7 days: ${money(t.w7.spend)} · ${leads(t.w7.leads)} leads · ${money(t.w7.cpl)}/lead &nbsp;|&nbsp; 30 days: ${money(t.w30.spend)} · ${leads(t.w30.leads)} leads · ${money(t.w30.cpl)}/lead</div></div>
+        <button class="toggle" type="button" data-board="${s.key}" aria-expanded="${open}">${open ? 'Hide' : 'Show'} accounts ${chev}</button>
+      </div>
+      <div class="tablewrap"><table>
+        <thead>
+          <tr><th></th><th></th><th colspan="3" class="grp">Last 7 days</th><th colspan="3" class="grp">Last 30 days</th><th class="grp">Lifetime</th><th colspan="2" class="grp">Budget</th></tr>
+          <tr><th scope="col" aria-label="Health"></th><th scope="col">Account</th><th class="sep" scope="col">Spend</th><th scope="col">Leads</th><th scope="col">Cost / lead</th>
+            <th class="sep" scope="col">Spend</th><th scope="col">Leads</th><th scope="col">Cost / lead</th><th class="sep" scope="col">Cost / lead</th>
+            <th class="sep" scope="col">MTD / budget · pace</th><th scope="col" title="Search impressions lost to budget, last 30 days">Lost IS</th></tr>
+        </thead>
+        <tbody>${rows}
+          <tr class="totals"><td></td><td>Total</td><td class="sep num">${money(t.w7.spend)}</td><td class="num">${leads(t.w7.leads)}</td><td class="num ${cplClass(t.w7.cpl)}">${money(t.w7.cpl)}</td>
+            <td class="sep num">${money(t.w30.spend)}</td><td class="num">${leads(t.w30.leads)}</td><td class="num ${cplClass(t.w30.cpl)}">${money(t.w30.cpl)}</td>
+            <td class="sep num">${money(t.life.cpl)}</td><td class="sep num">${money(t.mtd.spend)} / ${money(t.budget)}</td><td></td></tr>
+        </tbody>
+      </table></div>
+    </div>`;
+  }
+
+  function boards(d) {
+    const tabs = [{ key: 'all', label: 'All specialists' }, ...d.specialists];
+    const shown = tab === 'all' ? d.specialists : d.specialists.filter((s) => s.key === tab);
+    return `<section><h2>Accounts by specialist</h2>
+      <div class="legend"><span><i class="hdot green"></i>Under the ${money(TARGET)} target</span><span><i class="hdot yellow"></i>Over target, or spend stopped</span><span><i class="hdot red"></i>Over ${money(TARGET * 1.5)} per lead, or spending with no leads</span><span>Click an account name for details and its daily chart</span></div>
+      <div class="tabs" role="group" aria-label="Choose a specialist">${tabs.map((t) => `<button class="tab" type="button" data-tab="${t.key}" aria-pressed="${tab === t.key}" style="--c:${t.color || '#0b1f4d'}">${t.color ? '<span class="dot"></span>' : ''}${esc(t.label)}</button>`).join('')}</div>
+      ${shown.map(board).join('')}</section>`;
+  }
+
+  function onboarding(d) {
+    const ob = d.onboarding;
+    if (!ob || !ob.clients.length) return '';
+    return `<section><h2>Getting ready to launch · ${ob.clients.length}</h2><p class="sub">Client Directory accounts in Onboarding, Campaign Build Out or Ready To Go Live. They join the boards above once marked Active.</p>
+      <div class="ob">${ob.clients.map((o) => `<div class="ob-row"><span class="ob-client">${esc(o.client)}</span>
+        <span class="ob-meta"><span class="pill note">${esc(o.stage)}</span><span>${esc(o.specialist)}</span>${o.budget ? `<span>${esc(o.budget)}</span>` : ''}${o.days_idle != null ? `<span>Directory updated ${o.days_idle === 0 ? 'today' : o.days_idle + ' day' + (o.days_idle === 1 ? '' : 's') + ' ago'}</span>` : ''}</span></div>`).join('')}</div></section>`;
+  }
+
+  function how(d) {
+    return `<details class="how"><summary>How these numbers work</summary><ul>
+      <li>Accounts come live from the ClickUp Client Directory: Google Ads Status of <b>Active</b> or <b>Winter Budget</b>, grouped by the <b>Google Ads Specialist</b> field. Paused and churned clients drop off on the next update.</li>
+      <li>Every campaign counts except Local Services Ads (LSA). Leads are Google Ads conversions (primary conversion actions).</li>
+      <li>All windows end on the last full day (yesterday). "Last 7 days" arrows compare with the 7 days before that. Lifetime is everything the account has ever spent, excluding LSA.</li>
+      <li>Cost per lead target is ${money(TARGET)}. Green is at or under target, yellow is over target, red is more than ${money(TARGET * 1.5)} per lead or $150+ spent in 7 days with no leads (often a conversion tracking problem).</li>
+      <li>Budget pace uses the Google Ads Budget in the Client Directory: month-to-date spend plus the last 7 days' daily pace for the rest of the month. "Lost to budget" is the share of search impressions lost to budget over the last 30 days. "Room to grow" means an account is under target and losing 30%+ of impressions to budget.</li>
+      <li>Numbers update about every 30–60 minutes. The page checks for new numbers every 10 minutes, or press Refresh.</li>
+    </ul></details>`;
+  }
+
+  function render() {
+    const d = DATA;
+    TARGET = d.target;
+    if (tab !== 'all' && !d.specialists.some((s) => s.key === tab)) tab = 'all';
+    $('lede').innerHTML = lede(d);
+    const when = new Date(d.generated_at);
+    $('stamp').textContent = 'Updated ' + when.toLocaleString('en-US', { timeZone: 'America/Denver', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' MT';
+    $('app').innerHTML = [kpis(d), cards(d, 'w7', 'Last 7 days by specialist'), cards(d, 'w30', 'Last 30 days by specialist'), boards(d), onboarding(d), how(d)].join('<div style="height:26px"></div>');
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-tab],[data-board],[data-acct]');
+    if (!t) return;
+    if (t.dataset.tab) { tab = t.dataset.tab; try { localStorage.setItem('gads-dash-tab', tab); } catch (err) {} }
+    if (t.dataset.board) { const k = t.dataset.board; const isOpen = t.getAttribute('aria-expanded') === 'true'; if (isOpen) { openBoards.delete(k); if (tab === k) { tab = 'all'; } } else openBoards.add(k); }
+    if (t.dataset.acct) { const k = t.dataset.acct; openAccts.has(k) ? openAccts.delete(k) : openAccts.add(k); }
+    render();
+  });
+
+  function load(manual) {
+    const btn = $('refreshBtn');
+    if (manual) btn.classList.add('busy');
+    return fetch('data.json?v=' + Date.now(), { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((d) => { DATA = d; render(); })
+      .catch(() => { if (!DATA) $('app').innerHTML = '<div class="error">The numbers could not be loaded. Try Refresh in a minute.</div>'; })
+      .finally(() => btn.classList.remove('busy'));
+  }
+  $('refreshBtn').addEventListener('click', () => load(true));
+  load(false);
+  setInterval(() => load(false), 10 * 60 * 1000);
+})();
+</script>
+</body>
+</html>

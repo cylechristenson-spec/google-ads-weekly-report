@@ -1,0 +1,28 @@
+{
+  "title": "Google Ads Team Dashboard",
+  "repo": "cylechristenson-spec/google-ads-weekly-report",
+  "cpl_target": 250,
+  "display_timezone": "America/Denver",
+  "clickup": {
+    "directory_list_id": "901415242260",
+    "google_ads_status_field_id": "e5f52fd7-c429-4800-9fb1-5e4e3ffb7603",
+    "google_ads_specialist_field_id": "9d151fa0-244b-4d31-aa69-2f062ce15799",
+    "google_ads_account_id_field_id": "f715d6ba-7970-406a-8b96-cbb4f12788c4",
+    "google_ads_budget_field_id": "2e87d3a6-cfcd-47e4-837f-e293ca8aa7c6",
+    "report_statuses": ["Active", "Winter Budget"],
+    "onboarding_statuses": ["Onboarding", "Campaign Build Out In Progress", "Ready TO Go Live Waiting On Go-Ahead"]
+  },
+  "specialists": [
+    {"key": "cyle", "label": "Cyle", "color": "#2563eb", "clickup_user_id": "88236787"},
+    {"key": "bryan", "label": "Bryan", "color": "#f97316", "clickup_user_id": "88302419"},
+    {"key": "ralph", "label": "Ralph", "color": "#8b5cf6", "clickup_user_id": "88308955"},
+    {"key": "nef", "label": "Nef", "color": "#0ea5a4", "clickup_user_id": "61681105"}
+  ],
+  "flags": {
+    "no_lead_spend_7d": 150,
+    "red_multiple": 1.5,
+    "budget_lost_is": 0.30,
+    "pace_over": 1.20,
+    "pace_under": 0.80
+  }
+}
