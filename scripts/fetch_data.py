@@ -83,6 +83,7 @@ def directory():
             "specialist_ids": [str(u.get("id")) for u in spec],
             "account_id": re.sub(r"\D", "", str(cf.get(c["google_ads_account_id_field_id"], {}).get("value") or "")),
             "budget_text": str(cf.get(c["google_ads_budget_field_id"], {}).get("value") or ""),
+            "notes": str(cf.get(c.get("google_ads_notes_field_id", ""), {}).get("value") or "").strip(),
             "date_updated": t.get("date_updated"),
         })
     return out

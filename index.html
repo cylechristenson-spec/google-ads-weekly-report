@@ -132,7 +132,10 @@
   .ob-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .ob-row:last-child { border-bottom: 0; }
   .ob-client { font-weight: 700; }
-  .ob-meta { color: var(--muted); font-size: 13.5px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .ob-meta { color: var(--muted); font-size: 13.5px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .ob-notes { flex-basis: 100%; margin: 2px 0 0; font-size: 14px; color: var(--fg); white-space: pre-line; overflow-wrap: anywhere;
+    background: var(--soft); border-left: 3px solid #93c5fd; border-radius: 6px; padding: 7px 10px; }
+  .ob-notes-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 6px; }
 
   details.how { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; }
   details.how summary { font-weight: 800; cursor: pointer; }
@@ -324,7 +327,8 @@
     if (!ob || !ob.clients.length) return '';
     return `<section><h2>Getting ready to launch · ${ob.clients.length}</h2><p class="sub">Client Directory accounts in Onboarding, Campaign Build Out or Ready To Go Live. They join the boards above once marked Active.</p>
       <div class="ob">${ob.clients.map((o) => `<div class="ob-row"><span class="ob-client">${esc(o.client)}</span>
-        <span class="ob-meta"><span class="pill note">${esc(o.stage)}</span><span>${esc(o.specialist)}</span>${o.budget ? `<span>${esc(o.budget)}</span>` : ''}${o.days_idle != null ? `<span>Directory updated ${o.days_idle === 0 ? 'today' : o.days_idle + ' day' + (o.days_idle === 1 ? '' : 's') + ' ago'}</span>` : ''}</span></div>`).join('')}</div></section>`;
+        <span class="ob-meta"><span class="pill note">${esc(o.stage)}</span><span>${esc(o.specialist)}</span>${o.budget ? `<span>${esc(o.budget)}</span>` : ''}${o.days_idle != null ? `<span>Directory updated ${o.days_idle === 0 ? 'today' : o.days_idle + ' day' + (o.days_idle === 1 ? '' : 's') + ' ago'}</span>` : ''}</span>
+        ${o.notes ? `<p class="ob-notes"><span class="ob-notes-label">Notes</span>${esc(o.notes)}</p>` : ''}</div>`).join('')}</div></section>`;
   }
 
   function how(d) {

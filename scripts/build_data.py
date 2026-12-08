@@ -137,6 +137,7 @@ def main(raw_path, out):
             onboarding.append({"client": e["name"], "stage": e["ga_status"],
                                "specialist": ", ".join(s["label"] for s in specs) or "Not assigned yet",
                                "budget": e["budget_text"] if parse_budget(e["budget_text"]) else "",
+                               "notes": re.sub(r"[ \t]+", " ", e.get("notes", "")).strip()[:1200],
                                "days_idle": (now - datetime.fromtimestamp(upd, timezone.utc)).days if upd else None})
             continue
         if e["ga_status"] not in report:

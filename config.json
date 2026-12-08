@@ -9,6 +9,7 @@
     "google_ads_specialist_field_id": "9d151fa0-244b-4d31-aa69-2f062ce15799",
     "google_ads_account_id_field_id": "f715d6ba-7970-406a-8b96-cbb4f12788c4",
     "google_ads_budget_field_id": "2e87d3a6-cfcd-47e4-837f-e293ca8aa7c6",
+    "google_ads_notes_field_id": "5ae71f41-3338-4835-8056-8211f8a208e8",
     "report_statuses": ["Active", "Winter Budget"],
     "onboarding_statuses": ["Onboarding", "Campaign Build Out In Progress", "Ready TO Go Live Waiting On Go-Ahead"]
   },
