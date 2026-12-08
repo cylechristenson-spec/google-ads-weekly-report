@@ -15,6 +15,10 @@ Modeled on the FB Ads team dashboard (markpillo2022-jn/weekly-report), for the G
 
 `CLICKUP_TOKEN`, `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_REFRESH_TOKEN`, `GOOGLE_ADS_LOGIN_CUSTOMER_ID` (the MCC). These are the same credentials the paid-ads-automations repo uses; if the Google refresh token is ever regenerated there, update `GOOGLE_ADS_REFRESH_TOKEN` here too or the refresh stops (the page keeps the last numbers).
 
+## Backup trigger
+
+GitHub's schedule fires unreliably on this repo, so Cyle's Mac also starts the workflow once an hour while it's awake (a launchd agent running `gh workflow run refresh.yml`). If that Mac is off, the GitHub schedule and pushes still refresh the page.
+
 ## Pull new numbers now
 
 Open the page with `#owner` once, then use the "Pull new numbers from Google Ads" link (Actions > Refresh dashboard > Run workflow).
