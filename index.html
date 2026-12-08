@@ -16,13 +16,7 @@
     --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color-scheme: light;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0b1220; --panel: #121a2b; --fg: #e8ecf5; --muted: #9aa4b8; --line: #26304a; --soft: #182238;
-      --good: #4ade80; --good-bg: #12301f; --warn: #fbbf24; --warn-bg: #33270b; --bad: #f87171; --bad-bg: #3a1414;
-      --note: #93c5fd; --note-bg: #142544; color-scheme: dark;
-    }
-  }
+  /* Always light (Cyle, 2026-12-08): no dark mode, even when the computer is set to dark. */
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); -webkit-font-smoothing: antialiased; }
   body { font-size: 15px; line-height: 1.5; }
