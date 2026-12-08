@@ -171,6 +171,8 @@ def main(raw_path, out):
     E = date.fromisoformat(raw["end"])
     data = {
         "generated_at": now.isoformat(timespec="seconds"), "target": TARGET,
+        # commit the page was built from; an open page that was loaded from an older commit reloads itself
+        "page_build": os.environ.get("GITHUB_SHA", ""),
         "windows": {"end": raw["end"], "w7": [(E - timedelta(6)).isoformat(), raw["end"]],
                     "p7": [(E - timedelta(13)).isoformat(), (E - timedelta(7)).isoformat()],
                     "w30": [(E - timedelta(29)).isoformat(), raw["end"]], "mtd": [E.replace(day=1).isoformat(), raw["end"]]},

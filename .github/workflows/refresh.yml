@@ -43,7 +43,10 @@ jobs:
         run: python3 scripts/fetch_data.py
 
       - name: Collect the page
-        run: mkdir _site && cp index.html data.json .nojekyll _site/
+        # stamp the page with this commit so already-open pages notice a newer version and reload
+        run: |
+          mkdir _site && cp data.json .nojekyll _site/
+          sed "s/__PAGE_BUILD__/${GITHUB_SHA}/" index.html > _site/index.html
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
